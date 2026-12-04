@@ -19,8 +19,10 @@ RUN DENO_INSTALL=/usr/local sh -c 'curl -fsSL https://deno.land/install.sh | sh'
     && rm -rf /var/lib/apt/lists/*
 
 # Build the matching BgUtils PO-token HTTP provider using its documented Node setup.
+# Pin its listener to loopback because this provider release has no --host option.
 RUN git clone --depth 1 --branch 1.3.1 https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git /opt/bgutil-ytdlp-pot-provider \
     && cd /opt/bgutil-ytdlp-pot-provider/server \
+    && sed -i 's/host: "::"/host: "127.0.0.1"/; s/host: "0.0.0.0"/host: "127.0.0.1"/' src/main.ts \
     && npm ci --no-audit --no-fund \
     && npx tsc \
     && npm prune --omit=dev --no-audit --no-fund
