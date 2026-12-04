@@ -24,7 +24,7 @@ except Exception:  # pragma: no cover
     YTDLP_VERSION = "unknown"
 
 APP_NAME = "OblivionX"
-APP_VERSION = "3.0.2"
+APP_VERSION = "3.0.3"
 
 BASE_DIR = Path(__file__).resolve().parent
 DOWNLOAD_DIR = BASE_DIR / "downloads"
@@ -116,7 +116,7 @@ def clean_text(value, limit=500):
     return ANSI_RE.sub("", str(value or "")).strip()[:limit]
 
 
-def friendly_error(exc) -> tuple:
+def friendly_error(exc, platform=None) -> tuple:
     """Translate yt-dlp / system errors into (code, message) safe to show users."""
     raw = clean_text(exc, 800).lower()
     rules = [
@@ -154,6 +154,9 @@ def friendly_error(exc) -> tuple:
     for code, needles, message in rules:
         if any(n in raw for n in needles):
             return code, message
+    if platform == "youtube":
+        return "youtube_unknown", ("YouTube returned an extraction error OBLIVIONX couldn't identify. "
+                                   "Try another public video. If every video fails, YouTube may be restricting the server IP.")
     return "unknown", ("The source couldn't be read. It may be temporarily blocked or unavailable. "
                        "Try again later; if it keeps failing, contact the site administrator.")
 
@@ -395,7 +398,8 @@ def worker(job_id, req):
             "merge_output_format": "mp4/mkv",
             "retries": 2,
             "fragment_retries": 2,
-            "socket_timeout": 20,
+            "socket_timeout": 25,
+            "extractor_retries": 3,
             "max_filesize": MAX_FILESIZE,
             "extractor_args": youtube_extractor_args(),
         }
@@ -430,7 +434,7 @@ def worker(job_id, req):
         if isinstance(exc, DownloadCancelled) or is_cancelled(job_id) or "DownloadCancelled" in repr(exc):
             finish_job(job_id, status="cancelled", message="Download cancelled.", speed="", eta="")
         else:
-            code, message = friendly_error(exc)
+            code, message = friendly_error(exc, req.get('platform'))
             log.warning("job %s failed [%s]: %s", job_id, code, clean_text(exc, 300))
             finish_job(job_id, status="error", message=message, code=code, speed="", eta="")
     finally:
@@ -492,7 +496,7 @@ def preview():
         return error_response(e.message, e.code, e.status)
 
     opts = {"quiet": True, "no_warnings": True, "skip_download": True,
-            "noplaylist": True, "playlist_items": "1", "socket_timeout": 15,
+            "noplaylist": True, "playlist_items": "1", "socket_timeout": 20, "extractor_retries": 3,
             "extractor_args": youtube_extractor_args()}
     try:
         with YoutubeDL(opts) as ydl:
