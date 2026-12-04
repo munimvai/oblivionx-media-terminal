@@ -36,6 +36,5 @@ EXPOSE 10000
 
 # Render supplies PORT. One worker keeps in-memory job state consistent;
 # threaded requests allow status polling while download workers run.
-COPY start.sh /app/start.sh
-RUN chmod +x /app/start.sh
+COPY --chown=appuser:appuser --chmod=755 start.sh /app/start.sh
 CMD ["/app/start.sh"]
