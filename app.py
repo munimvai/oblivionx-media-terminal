@@ -65,6 +65,14 @@ class RequestError(ValueError):
 
 
 # ---------------------------------------------------------------- helpers
+def youtube_extractor_args():
+    """Use the mweb client with a local BgUtils PO-token provider for YouTube."""
+    return {
+        "youtube": {"player_client": ["mweb"]},
+        "youtubepot-bgutilhttp": {"base_url": ["http://127.0.0.1:4416"]},
+    }
+
+
 def has_ffmpeg() -> bool:
     return media_tools.tools_available()
 
@@ -389,6 +397,7 @@ def worker(job_id, req):
             "fragment_retries": 2,
             "socket_timeout": 20,
             "max_filesize": MAX_FILESIZE,
+            "extractor_args": youtube_extractor_args(),
         }
         if mode == "audio":
             opts["postprocessors"] = [{
@@ -483,7 +492,8 @@ def preview():
         return error_response(e.message, e.code, e.status)
 
     opts = {"quiet": True, "no_warnings": True, "skip_download": True,
-            "noplaylist": True, "playlist_items": "1", "socket_timeout": 15}
+            "noplaylist": True, "playlist_items": "1", "socket_timeout": 15,
+            "extractor_args": youtube_extractor_args()}
     try:
         with YoutubeDL(opts) as ydl:
             info = ydl.extract_info(req["url"], download=False)
