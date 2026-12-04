@@ -151,6 +151,9 @@ def friendly_error(exc, platform=None) -> tuple:
         ("size", ("larger than max-filesize", "file is larger"),
          "This file is larger than the 2 GB limit."),
     ]
+    if any(term in raw for term in ("botguard", "pot provider", "not a bot", "sign in to confirm", "nsig extraction failed")):
+        return "rate", ("YouTube is rejecting requests from this server (bot check or PO-token issue). "
+                        "Wait a while and try again; this can be caused by the hosting server IP.")
     for code, needles, message in rules:
         if any(n in raw for n in needles):
             return code, message

@@ -1,8 +1,8 @@
 #!/bin/sh
 set -eu
 
-# Start the local PO-token provider. Docker patches its listener to 127.0.0.1
-# because this release accepts --port but has no --host CLI option.
+# Start the local PO-token provider. This provider version accepts --port,
+# but does not support a --host option; it listens on the wildcard address.
 node /opt/bgutil-ytdlp-pot-provider/server/build/main.js --port 4416 >/tmp/bgutil-provider.log 2>&1 &
 PROVIDER_PID=$!
 trap 'kill "$PROVIDER_PID" 2>/dev/null || true' EXIT INT TERM
