@@ -7,16 +7,23 @@ ENV PYTHONUNBUFFERED=1 \
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ffmpeg ca-certificates curl unzip git \
+       build-essential python3 pkg-config libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev \
+       libcairo2 libpango-1.0-0 libjpeg62-turbo libgif7 librsvg2-2 \
     && rm -rf /var/lib/apt/lists/*
 
-# yt-dlp needs a JavaScript runtime and EJS scripts for current YouTube extraction.
-RUN DENO_INSTALL=/usr/local sh -c 'curl -fsSL https://deno.land/install.sh | sh'
+# Deno is yt-dlp's JavaScript runtime; Node.js runs the BgUtils provider server.
+RUN DENO_INSTALL=/usr/local sh -c 'curl -fsSL https://deno.land/install.sh | sh' \
+    && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends nodejs \
+    && rm -rf /var/lib/apt/lists/*
 
-
-# Build the matching BgUtils PO-token HTTP provider (loopback-only at runtime).
+# Build the matching BgUtils PO-token HTTP provider using its documented Node setup.
 RUN git clone --depth 1 --branch 1.3.1 https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git /opt/bgutil-ytdlp-pot-provider \
     && cd /opt/bgutil-ytdlp-pot-provider/server \
-    && deno install --allow-scripts=npm:canvas --frozen
+    && npm ci --no-audit --no-fund \
+    && npx tsc \
+    && npm prune --omit=dev --no-audit --no-fund
 
 WORKDIR /app
 

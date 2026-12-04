@@ -2,14 +2,13 @@
 set -eu
 
 # Start the local, unauthenticated PO-token provider on loopback only.
-cd /opt/bgutil-ytdlp-pot-provider/server/node_modules
-deno run --allow-env --allow-net --allow-ffi=. --allow-read=. ../src/main.ts >/tmp/bgutil-provider.log 2>&1 &
+node /opt/bgutil-ytdlp-pot-provider/server/build/main.js --host 127.0.0.1 >/tmp/bgutil-provider.log 2>&1 &
 PROVIDER_PID=$!
 trap 'kill "$PROVIDER_PID" 2>/dev/null || true' EXIT INT TERM
 
 # Wait for the provider socket before accepting app traffic.
 attempt=0
-until curl --silent --output /dev/null http://127.0.0.1:4416/; do
+until curl --silent --output /dev/null http://127.0.0.1:4416/ping; do
     attempt=$((attempt + 1))
     if [ "$attempt" -ge 30 ]; then
         echo "BgUtils PO-token provider failed to start:"
