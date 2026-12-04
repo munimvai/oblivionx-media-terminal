@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: oblivionx-media-terminal
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: OBLIVIONX_MAX_JOBS
+        value: "1"
+      - key: OBLIVIONX_FILE_TTL_MINUTES
+        value: "30"
+      - key: OBLIVIONX_ALLOW_ANY_SITE
+        value: "0"
