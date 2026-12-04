@@ -1,5 +1,5 @@
 // OblivionX service worker — network-first so updates always arrive; the cache is an offline fallback.
-const CACHE = "oblivionx-v3.0.1";
+const CACHE = "oblivionx-v3.0.2";
 const ASSETS = ["/", "/static/app.css", "/static/app.js", "/static/boot.js", "/static/logo.svg", "/static/fallback.svg"];
 
 self.addEventListener("install", (e) => {

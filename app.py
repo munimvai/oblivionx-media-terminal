@@ -24,7 +24,7 @@ except Exception:  # pragma: no cover
     YTDLP_VERSION = "unknown"
 
 APP_NAME = "OblivionX"
-APP_VERSION = "3.0.1"
+APP_VERSION = "3.0.2"
 
 BASE_DIR = Path(__file__).resolve().parent
 DOWNLOAD_DIR = BASE_DIR / "downloads"
@@ -116,10 +116,13 @@ def friendly_error(exc) -> tuple:
          "The video downloaded but couldn't be converted for Messenger. Try a lower resolution."),
         ("ffmpeg", ("ffmpeg", "ffprobe"),
          "FFmpeg is required for this option but was not found. Install FFmpeg and add it to PATH."),
+        ("rate", ("sign in to confirm you're not a bot", "confirm you're not a bot",
+                   "http error 403", "403 forbidden", "po token", "nsig extraction failed",
+                   "javascript challenge", "rate-limit reached", "too many requests"),
+         "YouTube is temporarily blocking requests from this server. Try again later."),
         ("private", ("private video", "this video is private", "private account", "login required",
-                     "sign in to confirm", "log in", "login", "cookies", "rate-limit reached",
-                     "restricted video", "requires authentication"),
-         "This media is private or needs a login. OBLIVIONX only handles public media."),
+                     "members-only", "restricted video", "requires authentication"),
+         "This media is private or requires authentication. OBLIVIONX only handles public media."),
         ("age", ("age-restricted", "age restricted", "confirm your age"),
          "This media is age-restricted and can't be fetched without signing in."),
         ("geo", ("not available in your country", "geo restrict", "geo-restrict", "blocked it in your country"),
@@ -143,8 +146,8 @@ def friendly_error(exc) -> tuple:
     for code, needles, message in rules:
         if any(n in raw for n in needles):
             return code, message
-    return "unknown", ("The source couldn't be read. It may be private, removed or temporarily blocked. "
-                       "If it keeps failing, update yt-dlp with: pip install -U yt-dlp")
+    return "unknown", ("The source couldn't be read. It may be temporarily blocked or unavailable. "
+                       "Try again later; if it keeps failing, contact the site administrator.")
 
 
 def error_response(message, code, status):
